@@ -1,0 +1,7 @@
+/* The styles of the thing's page only: an offer is a card in the card; the picked one has the accent line. */
+.offer { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface-1); border: 2px solid transparent; }
+.offer.picked { border-color: var(--accent); }
+.offer-body > p { margin: 0 0 var(--s1); }
+.offer-title { font-weight: 600; overflow-wrap: anywhere; }
+.offer-price { font: 700 var(--text-l)/1.2 var(--font-head); }
+.offer-actions { justify-content: flex-end; }

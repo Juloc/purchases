@@ -1,0 +1,4 @@
+/* The rooms page only: a row has the name and the small buttons side by side and wraps on a phone. */
+.room-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding-block: var(--s2); }
+.room-row + .room-row { border-top: 1px solid var(--line); }
+.room-name { min-width: 0; overflow-wrap: anywhere; }

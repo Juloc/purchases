@@ -1,0 +1,19 @@
+/* The styles of the overview only (found by the name of the page class): the money card, the rooms and a thing's row. Colours are the tokens of the base (COLOR-01). */
+.money { gap: var(--s2); }
+.money-big { font: 700 var(--text-xxl)/1.1 var(--font-head); margin: 0; }
+.money-line { display: flex; justify-content: space-between; gap: var(--s3); margin: 0; }
+.room { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s5); }
+.room-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+.room-head h2 { font: 600 var(--text-l)/1.2 var(--font-head); margin: 0; }
+.thing { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); text-decoration: none; }
+.thing:hover { background: var(--surface-2); }
+.tile { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-m); color: var(--on-accent); background: var(--cat-0); }
+.tile.t1 { background: var(--cat-1); } .tile.t2 { background: var(--cat-2); } .tile.t3 { background: var(--cat-3); } .tile.t4 { background: var(--cat-4); }
+.thing-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.thing-title { font-weight: 600; overflow-wrap: anywhere; }
+.thing-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font-size: var(--text-s); }
+.thing-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: var(--s1); }
+.thing-price { font-weight: 700; white-space: nowrap; }
+.imp { display: inline-flex; gap: 3px; }
+.imp i { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--line-strong); }
+.imp i.on { background: var(--accent); }
