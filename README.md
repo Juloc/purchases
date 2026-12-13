@@ -1,13 +1,17 @@
 # Anschaffungen
 
-Anschaffungen is a small self-hosted list of things to remember, for you and the people you invite: on your phone or in any browser.
+Anschaffungen is a self-hosted list of what the household wants to buy: sorted by room, with the offers you found for each thing, one picked, and the sums at a glance. It runs on your own server and works on a phone or in any browser.
 
 ## What it does
 
-- **Write it down in seconds.** A thing to remember has a title and a note; the list shows the newest first.
-- **Find it again.** Open any entry for its details, change it or delete it.
-- **Share the app safely.** You invite people by a link; everyone signs in with a password and an authenticator app.
+- **Write down what you want to buy.** A thing has a title, a room, how important it is (1 to 3), how many you need and a note for sizes and wishes.
+- **Collect offers.** Add several offers to a thing: the shop or firm, a link, the price and a note. Pick the one you want; the thing then counts with that price.
+- **Know the money.** The overview shows what is still open and what is already bought, per room and in total. A thing with no pick counts with its cheapest offer, marked "ca.". Things you dropped count nowhere.
+- **Mark it bought.** Enter the price you really paid and the day. Changed your mind? Take the purchase back.
+- **By room.** Wohnzimmer, Küche, Flur: you make the rooms yourself and put them in your order.
 - **Use it like an app.** Install it on the home screen of your phone; it follows your light or dark setting and speaks German and English.
+
+This first version is for one signed-in person. Sharing the list with the household, pictures, likes, comments and a saving goal are planned, not built yet.
 
 ## Install
 
