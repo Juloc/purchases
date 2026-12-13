@@ -4,7 +4,7 @@ Plan only. Nothing is built, no repository exists. Building starts only after th
 
 **What changed on 2026-12-11:** the first draft planned a gift list (each person wishes, the others reserve in secret). The owner said that is not what he meant: the app is the family's **shared list of things to buy for the home** (curtains, a dining table, a new door). He chose an app of its own named "Anschaffungen" (section 10). The gift list is dropped; it is not planned anywhere.
 
-The folder stays `wishlist` for now; the repository name is decided before W0 (proposal: `purchases`, C-18). The visible name is "Anschaffungen".
+The repository is `purchases` (the plan was first written in the folder `wishlist`). The visible name is "Anschaffungen".
 
 Mockups: `docs/mockup-*.png` (made-up items, light, 375 px and 1440 px), rendered from `docs/mockup/*.html` (they link the base kit by a relative path).
 
@@ -134,7 +134,7 @@ Under C-14 (rules 2.2), the build chat makes each missing part itself, directly 
 1. **The share helper for rows** (one list, one person, read or change, invited then active, isolation tests both ways). finance designs it in its milestone 8; this app is the second user, so it moves into the base (CODE-07).
 2. **A people picker:** the persons with a role in the app that every signed-in person may read (id, name, avatar colour). finance asked for it too.
 3. **A household:** "the family" as one thing an app can share with in one step, instead of person by person. Today it is people one by one; enough for 1.0, worth a base question.
-4. **A safe outbound fetch** (`PublicAddress`, the guarded handler, hand redirects, bounded body): finance's `PictureFetcher` and base's `PushEndpoint` have parts. One base part for every app that calls out (finance logos, these previews, later recipes in cook).
+4. **A safe outbound fetch:** base 2.0.1-dev.8 has the guard (`Base.Web.Net.Outbound`, SEC-09: `OutboundRules`, `CheckAddress`, `CreateHandler`, public addresses only, checked at the connect). Still missing there: hand redirects with a re-check and a bounded body reader for one fetch; built in base when W3 starts if base has not got them.
 5. **Money text and money field** (euro, cents, thousands): base has none; renovate, finance, receipts and gehalt need it too.
 
 ## 9. Slices of building (after the owner's yes)
@@ -155,5 +155,6 @@ Review: W2 and W3 get the `review-light` skill (who sees what; outbound calls).
 - **What it is:** a shared family list of things to buy for the home, not a gift list. "Ist das nicht wie unsere Familien-Wunschliste, z. B. Vorhänge und Esstisch und neue Tür."
 - **Where it belongs:** an app of its own, "Anschaffungen" (not part of renovate, no gifts in it).
 - **What matters (all four chosen):** sum and saving goal; sorted by room; several offers per thing to compare; voting in the family.
-- **Name of the repository:** open (he skipped the question); proposal `purchases`, asked before W0.
-- **Link preview:** not answered yet; planned as section 5, bounded and switchable, until he says otherwise.
+- **Name of the repository:** `purchases` (2026-12-13, through the coordinator's form); private first, making it public is asked later.
+- **Link preview:** "Ja, mit Grenzen" (2026-12-13): the app may fetch shop pages itself, bounded as section 5, with the admin switch.
+- **Build:** yes, 2026-12-13 ("Anschaffungen" ticked under "Welche dürfen jetzt anfangen zu bauen?"). W0 done the same evening (repository `Juloc/purchases`, private, from base 2.0.1-dev.8).
