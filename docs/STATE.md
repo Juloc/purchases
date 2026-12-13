@@ -1,4 +1,4 @@
-# Anschaffungen (folder `wishlist`): state
+# Anschaffungen (`purchases`): state
 
 2026-12-13. **W1 built** on branch `w1-list` (not merged): one signed-in person keeps the household's purchase list. The example feature of the base (Items, a to-do list) is gone.
 
@@ -8,3 +8,10 @@
 - **Money rule as built:** the price of a thing is (paid, if bought, else the picked offer, else the lowest offer) times the quantity, so the paid price is entered per piece.
 - **Mockups:** `docs/mockup-*.png`. Not built from them: avatars, likes, the conversation, the saving-goal bar, the "Geld" place (later slices).
 - **Not checked:** dark mode, the pictures of the walkthrough, a phone at 375 px by eye (see the report of the build).
+
+## Next step (written 2026-12-13, 23:30)
+
+1. Full check of `w1-list` once (GitHub, base's `check-gh.sh`, or one `base/tools/check.sh` through devq), then merge `w1-list` into `dev`. Not run yet: the build and the filtered tests are green, the full check and the walkthrough are not.
+2. Start the app (`docker compose up -d --build`) and look at Übersicht, a thing and the rooms page at 375 px and wide; fix what is broken.
+3. Open question for the owner: is the paid price entered per piece (as built) or as the total of the purchase? Recommendation: the total, because a receipt shows the total.
+4. Then W2 (sharing with the household, likes, comments) per `docs/PLAN.md` section 9; W3 builds hand redirects and a bounded body for one fetch in base first (PLAN section 8.4).
