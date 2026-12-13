@@ -1,14 +1,38 @@
 -- Rows for the walkthrough (tools/walkthrough.sh): run once in its throwaway database, after the test account exists.
 -- Made-up data only (SEC-06). Every list and table is walked with rows in it, one title long enough to wrap on a phone, and notes on some.
-insert into sk_items (id, user_id, title, note, done, created_at, due)
-select ('00000000-0000-7000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid, u.id,
-       (array['Water the plants', 'Call the plumber about the kitchen tap', 'Renew the library card', 'Book the train to the coast',
-              'A long title that has to wrap on a phone because it says rather more than a title usually does'])[1 + n % 5],
-       case when n % 3 = 0 then 'A note with a few words, so the detail page has something to show.' else '' end,
-       n % 4 = 0, now() - make_interval(hours => n * 90),
-       -- two thirds are due, spread over this month, so the timeline is walked with days that hold one, several and no entry
-       case when n % 3 <> 0 then date_trunc('month', current_date)::date + (n * 2 % 27) end
-from generate_series(1, 14) as n, (select id from users order by created_at limit 1) as u;
+-- The household list of the first person: three rooms, things in every state, several offers for some, one long title that wraps on a phone. Made-up names and shops (example.com).
+insert into rooms (id, user_id, name, sort)
+select r.id::uuid, u.id, r.name, r.sort
+from (values ('00000000-0000-7000-8000-000000000101', 'Wohnzimmer', 0), ('00000000-0000-7000-8000-000000000102', 'Küche', 1), ('00000000-0000-7000-8000-000000000103', 'Flur', 2), ('00000000-0000-7000-8000-000000000104', 'Gästezimmer', 3)) as r(id, name, sort),
+     (select id from users order by created_at limit 1) as u;
+
+insert into items (id, user_id, room_id, title, note, importance, quantity, state, chosen_offer_id, paid_cents, bought_on, created_at, updated_at)
+select t.id::uuid, u.id, t.room::uuid, t.title, t.note, t.importance, t.quantity, t.state, null, t.paid, t.bought_on, now() - make_interval(hours => t.n * 20), now()
+from (values
+  (1, '00000000-0000-7000-8000-000000000201', '00000000-0000-7000-8000-000000000101', 'Vorhänge, bodenlang', 'Höchstens 2,60 m lang, hell.', 2, 1, 'idea', null::bigint, null::date),
+  (2, '00000000-0000-7000-8000-000000000202', '00000000-0000-7000-8000-000000000101', 'Sofa, 3-Sitzer', '', 3, 1, 'idea', null, null),
+  (3, '00000000-0000-7000-8000-000000000203', '00000000-0000-7000-8000-000000000102', 'Esstisch, ausziehbar', 'Höchstens 2,20 m ausgezogen, für 6 Personen.', 3, 1, 'chosen', null, null),
+  (4, '00000000-0000-7000-8000-000000000204', '00000000-0000-7000-8000-000000000102', 'Stühle, 4 Stück', '', 2, 4, 'idea', null, null),
+  (5, '00000000-0000-7000-8000-000000000205', '00000000-0000-7000-8000-000000000103', 'Garderobe', 'Mit Schuhfach.', 1, 1, 'idea', null, null),
+  (6, '00000000-0000-7000-8000-000000000206', '00000000-0000-7000-8000-000000000103', 'Schlüsselbrett', '', 1, 1, 'bought', 1490, date '2026-11-20'),
+  (7, '00000000-0000-7000-8000-000000000207', null, 'Ein Ding mit einem sehr langen Titel, der auf dem Telefon umbrechen muss, weil er mehr sagt, als ein Titel üblicherweise sagt', '', 2, 1, 'idea', null, null),
+  (8, '00000000-0000-7000-8000-000000000208', '00000000-0000-7000-8000-000000000101', 'Teppich', 'Zu teuer, verworfen.', 1, 1, 'dropped', null, null)
+) as t(n, id, room, title, note, importance, quantity, state, paid, bought_on), (select id from users order by created_at limit 1) as u;
+
+insert into offers (id, user_id, item_id, title, url, price_cents, note)
+select o.id::uuid, u.id, o.item::uuid, o.title, o.url, o.price, o.note
+from (values
+  ('00000000-0000-7000-8000-000000000301', '00000000-0000-7000-8000-000000000201', 'Vorhang Leinen', 'https://stoffe.example.com/leinen', 18000::bigint, 'Lieferung 1 Woche'),
+  ('00000000-0000-7000-8000-000000000302', '00000000-0000-7000-8000-000000000201', 'Vorhang Samt', 'https://stoffe.example.com/samt', 24000, ''),
+  ('00000000-0000-7000-8000-000000000303', '00000000-0000-7000-8000-000000000202', 'Sofa Stoff grau', 'https://moebel.example.com/sofa-grau', 108000, ''),
+  ('00000000-0000-7000-8000-000000000304', '00000000-0000-7000-8000-000000000202', 'Sofa Leder', '', 189900, 'Angebot per Mail'),
+  ('00000000-0000-7000-8000-000000000305', '00000000-0000-7000-8000-000000000203', 'Esstisch Eiche massiv, 160 bis 220 cm', 'https://moebelhaus.example.com/tisch-eiche', 129000, 'Lieferung 3 Wochen'),
+  ('00000000-0000-7000-8000-000000000306', '00000000-0000-7000-8000-000000000203', 'Esstisch Buche, 140 bis 180 cm', 'https://wohnshop.example.com/tisch-buche', 84900, 'Etwas klein für 6'),
+  ('00000000-0000-7000-8000-000000000307', '00000000-0000-7000-8000-000000000203', 'Tisch nach Maß, Tischlerei', '', 165000, 'Angebot per Mail vom 28. November'),
+  ('00000000-0000-7000-8000-000000000308', '00000000-0000-7000-8000-000000000204', 'Stuhl Holz', 'https://wohnshop.example.com/stuhl', 12000, ''),
+  ('00000000-0000-7000-8000-000000000309', '00000000-0000-7000-8000-000000000208', 'Teppich Wolle', 'https://stoffe.example.com/teppich', 45000, '')
+) as o(id, item, title, url, price, note), (select id from users order by created_at limit 1) as u;
+update items set chosen_offer_id = '00000000-0000-7000-8000-000000000305' where id = '00000000-0000-7000-8000-000000000203';
 
 -- Three more people for the people pages: one active, one blocked, one invited who has no link any more (a link is a secret nobody can write into a file). Made-up names, no password and no key that anybody could use.
 insert into users (id, name, password_hash, totp_secret, totp_confirmed, roles, state) values
@@ -37,43 +61,12 @@ from (values
 ) as t(n, id, person_id, name, read_only, ends, used, revoked)
 cross join (select id from users order by created_at limit 1) as u;
 
--- What an AI may do without asking, and what it did (1.3, TOOL-03): the first person freed one tool and set another to "do it and tell me"; the history holds five calls of the tool door (a read, a freed write, a write that was done and told and can be undone,
--- one that was undone, and a delete that had to ask). Made-up names and ids; the ids name no entry.
-insert into freed_tools (user_id, tool, mode, freed_at)
-select u.id, t.tool, t.mode, now() - interval '2 days' from (select id from users order by created_at limit 1) u,
-  (values ('create_item', 'free'), ('set_item_done', 'do_and_tell')) as t(tool, mode);
-insert into account_audit (at, user_name, event, detail, ip)
-select now() - t.ago, u.name, t.event, t.detail, '192.0.2.10'
-from (select name from users order by created_at limit 1) u,
-(values
-  (interval '5 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=read_items result=ok'),
-  (interval '4 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=create_item result=ok mode=freed id=00000000-0000-7000-8000-0000000000f1'),
-  (interval '3 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=set_item_done result=ok mode=do_and_tell id=00000000-0000-7000-8000-0000000000f2'),
-  (interval '2 hours', 'tool.call', 'via=token client=Claude_on_the_laptop tool=set_item_done result=ok mode=do_and_tell id=00000000-0000-7000-8000-0000000000f3'),
-  (interval '90 minutes', 'tool.undo', 'of=0 tool=set_item_done'),
-  (interval '1 hour', 'tool.call', 'via=token client=Claude_on_the_laptop tool=delete_item result=approval_needed')
-) as t(ago, event, detail);
-update account_audit set detail = 'of=' || (select id from account_audit where event = 'tool.call' and detail like '%0000000000f3%') || ' tool=set_item_done' where event = 'tool.undo' and detail = 'of=0 tool=set_item_done';
-
 -- Notifications of the first person (SHELL-05, decision 399): three apps, one read, a warning and a danger one, a link and one without, one long body, so the page, the centre and the sheet are walked with a list in it. Made-up text.
 insert into notifications (user_id, app, kind, title, body, link, level, created_at, read_at)
 select u.id, t.app, t.kind, t.title, t.body, t.link, t.level, now() - t.ago, t.read_at
 from (select id from users order by created_at limit 1) as u, (values
-  ('purchases', 'item.done', 'One entry ticked off', 'Well done.', '/', 'ok', interval '5 minutes', null::timestamptz),
+  ('purchases', 'thing.bought', 'Schlüsselbrett gekauft', 'Bezahlt: 14,90 €.', '/', 'ok', interval '5 minutes', null::timestamptz),
   ('purchases', 'backup.late', 'The backup is late', 'It has not run since yesterday evening; a long line so the row has to wrap on a phone and still reads well.', '/settings', 'warn', interval '3 hours', null),
   ('calendar', 'sync.failed', 'The calendar could not be read', 'The address answered with an error.', 'https://calendar.example/status', 'danger', interval '1 day', null),
   ('notes', 'note.shared', 'A note was shared with you', '', null, 'info', interval '2 days', now() - interval '1 day')
 ) as t(app, kind, title, body, link, level, ago, read_at);
-
--- Files for the file part (decision 407, the pages /files, /files/<id>/share and the list on the first entry): four made-up files, three attached to the first entry, one of the person alone, and one live link. No bytes are on disk for them (a download is not walked); the hashes are filler.
-insert into files (id, user_id, owner_key, name, media_type, declared_type, size, sha256, created_at)
-select ('00000000-0000-7000-8000-0000000000f' || n)::uuid, u.id,
-       case when n <= 3 then 'item:00000000-0000-7000-8000-000000000001' else '' end,
-       (array['receipt-march.pdf', 'photo of the tap.png', 'notes.txt', 'a-file-with-a-rather-long-name-that-has-to-wrap-on-a-phone-because-it-says-more-than-a-name-usually-does.zip'])[n],
-       (array['application/pdf', 'image/png', 'text/plain', 'application/zip'])[n],
-       (array['application/pdf', 'image/png', 'text/plain', 'application/zip'])[n],
-       (array[184320, 2411724, 1536, 73400320])[n], sha256(convert_to('seed-file-' || n, 'UTF8')), now() - make_interval(hours => n * 5)
-from generate_series(1, 4) as n, (select id from users order by created_at limit 1) as u;
-insert into file_links (id, file_id, user_id, token_hash, created_at, expires_at, max_downloads, downloads)
-select '00000000-0000-7000-8000-0000000000f9'::uuid, '00000000-0000-7000-8000-0000000000f1'::uuid, u.id, sha256(convert_to('seed-link-not-a-token', 'UTF8')), now() - interval '1 day', now() + interval '6 days', 5, 2
-from (select id from users order by created_at limit 1) as u;
